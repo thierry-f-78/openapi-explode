@@ -1,0 +1,30 @@
+openapi: "3.0.0"
+info:
+  title: Test API - No Inline
+  version: "1.0.0"
+
+paths:
+  /users:
+    get:
+      operationId: listUsers
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    UserList:
+      type: array
+      items:
+        $ref: "#/components/schemas/User"

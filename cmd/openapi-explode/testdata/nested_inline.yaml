@@ -1,0 +1,86 @@
+openapi: "3.0.0"
+info:
+  title: Test API - Nested Inline
+  version: "1.0.0"
+
+paths:
+  /test:
+    post:
+      operationId: testNested
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                # Object in object
+                nested:
+                  type: object
+                  properties:
+                    deep:
+                      type: object
+                      properties:
+                        value:
+                          type: string
+                # Object in array
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                # Object in additionalProperties (map)
+                metadata:
+                  type: object
+                  additionalProperties:
+                    type: object
+                    properties:
+                      key:
+                        type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                # Object in allOf
+                allOf:
+                  - type: object
+                    properties:
+                      base:
+                        type: string
+                  - type: object
+                    properties:
+                      extra:
+                        type: string
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                # Object in oneOf
+                oneOf:
+                  - type: object
+                    properties:
+                      typeA:
+                        type: string
+                  - type: object
+                    properties:
+                      typeB:
+                        type: string
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                # Object in anyOf
+                anyOf:
+                  - type: object
+                    properties:
+                      optionA:
+                        type: string
+                  - type: object
+                    properties:
+                      optionB:
+                        type: string
