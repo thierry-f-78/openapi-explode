@@ -410,14 +410,10 @@ func Run(inputFile, format string) (*Result, error) {
 func main() {
 	var inputFile, outputFile, format string
 	var check bool
-	flag.StringVar(&inputFile, "input", "", "Input file (default: stdin)")
-	flag.StringVar(&inputFile, "i", "", "Input file (shorthand)")
-	flag.StringVar(&outputFile, "output", "", "Output file (default: stdout)")
-	flag.StringVar(&outputFile, "o", "", "Output file (shorthand)")
-	flag.StringVar(&format, "format", "json", "Output format: json or yaml")
-	flag.StringVar(&format, "f", "json", "Output format (shorthand)")
-	flag.BoolVar(&check, "check", false, "Check for inline schemas (exit 1 if found)")
-	flag.BoolVar(&check, "c", false, "Check for inline schemas (shorthand)")
+	flag.StringVar(&inputFile, "i", "", "Input file (default: stdin)")
+	flag.StringVar(&outputFile, "o", "", "Output file (default: stdout)")
+	flag.StringVar(&format, "f", "json", "Output format: json or yaml")
+	flag.BoolVar(&check, "c", false, "Check for inline schemas (exit 1 if found)")
 	flag.Parse()
 
 	// Check mode

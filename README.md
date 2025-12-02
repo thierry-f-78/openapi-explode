@@ -102,12 +102,12 @@ openapi-explode -c -i api.yaml
 
 ## Options
 
-| Short | Long | Description |
-|-------|------|-------------|
-| `-i` | `-input` | Input file (default: stdin, use `-` for stdin) |
-| `-o` | `-output` | Output file (default: stdout, use `-` for stdout) |
-| `-f` | `-format` | Output format: `json` or `yaml` (default: `json`) |
-| `-c` | `-check` | Check for inline schemas (exit 1 if found) |
+| Option | Description |
+|--------|-------------|
+| `-i` | Input file (default: stdin) |
+| `-o` | Output file (default: stdout) |
+| `-f` | Output format: `json` or `yaml` (default: `json`) |
+| `-c` | Check for inline schemas (exit 1 if found) |
 
 ## License
 
