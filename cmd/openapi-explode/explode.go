@@ -4,12 +4,41 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"gopkg.in/yaml.v3"
 )
+
+// loadDocument loads an OpenAPI document from a file or stdin (if path is empty or "-")
+func loadDocument(path string) (*openapi3.T, error) {
+	var doc *openapi3.T
+	var err error
+
+	if path == "" || path == "-" {
+		data, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			return nil, fmt.Errorf("reading stdin: %w", err)
+		}
+		doc, err = openapi3.NewLoader().LoadFromData(data)
+		if err != nil {
+			return nil, fmt.Errorf("parsing stdin: %w", err)
+		}
+	} else {
+		doc, err = openapi3.NewLoader().LoadFromFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("loading file: %w", err)
+		}
+	}
+
+	if !strings.HasPrefix(doc.OpenAPI, "3.") {
+		return nil, fmt.Errorf("only OpenAPI 3.x supported, got %s", doc.OpenAPI)
+	}
+
+	return doc, nil
+}
 
 // Flattener extracts inline schemas to components/schemas
 type Flattener struct {
@@ -197,12 +226,9 @@ type CheckResult struct {
 
 // Check traverses the document and returns detected inline schemas (without modifying the document)
 func Check(inputFile string) (*CheckResult, error) {
-	doc, err := openapi3.NewLoader().LoadFromFile(inputFile)
+	doc, err := loadDocument(inputFile)
 	if err != nil {
-		return nil, fmt.Errorf("loading file: %w", err)
-	}
-	if !strings.HasPrefix(doc.OpenAPI, "3.") {
-		return nil, fmt.Errorf("only OpenAPI 3.x supported, got %s", doc.OpenAPI)
+		return nil, err
 	}
 
 	var inlines []InlineSchema
@@ -349,12 +375,9 @@ type Result struct {
 // Run loads an OpenAPI file, extracts inline schemas, and returns the result
 // format: "json" or "yaml"
 func Run(inputFile, format string) (*Result, error) {
-	doc, err := openapi3.NewLoader().LoadFromFile(inputFile)
+	doc, err := loadDocument(inputFile)
 	if err != nil {
-		return nil, fmt.Errorf("loading file: %w", err)
-	}
-	if !strings.HasPrefix(doc.OpenAPI, "3.") {
-		return nil, fmt.Errorf("only OpenAPI 3.x supported, got %s", doc.OpenAPI)
+		return nil, err
 	}
 
 	initialCount := 0
@@ -387,20 +410,15 @@ func Run(inputFile, format string) (*Result, error) {
 func main() {
 	var inputFile, outputFile, format string
 	var check bool
-	flag.StringVar(&inputFile, "input", "", "Input OpenAPI spec file (YAML or JSON)")
-	flag.StringVar(&inputFile, "i", "", "Input OpenAPI spec file (shorthand)")
-	flag.StringVar(&outputFile, "output", "", "Output file (defaults to stdout)")
+	flag.StringVar(&inputFile, "input", "", "Input file (default: stdin)")
+	flag.StringVar(&inputFile, "i", "", "Input file (shorthand)")
+	flag.StringVar(&outputFile, "output", "", "Output file (default: stdout)")
 	flag.StringVar(&outputFile, "o", "", "Output file (shorthand)")
 	flag.StringVar(&format, "format", "json", "Output format: json or yaml")
 	flag.StringVar(&format, "f", "json", "Output format (shorthand)")
 	flag.BoolVar(&check, "check", false, "Check for inline schemas (exit 1 if found)")
 	flag.BoolVar(&check, "c", false, "Check for inline schemas (shorthand)")
 	flag.Parse()
-
-	if inputFile == "" {
-		fmt.Fprintln(os.Stderr, "Usage: openapi-explode -i <spec.yaml> [-o <output>] [-f json|yaml] [-c]")
-		os.Exit(1)
-	}
 
 	// Check mode
 	if check {
@@ -427,13 +445,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	if outputFile != "" {
+	// Output to file or stdout
+	if outputFile != "" && outputFile != "-" {
 		if err := os.WriteFile(outputFile, result.Output, 0644); err != nil {
 			fmt.Fprintf(os.Stderr, "Error writing file: %v\n", err)
 			os.Exit(1)
 		}
 		fmt.Fprintf(os.Stderr, "Extracted %d new schemas\n", result.ExtractedCount)
 	} else {
-		fmt.Println(string(result.Output))
+		fmt.Print(string(result.Output))
 	}
 }

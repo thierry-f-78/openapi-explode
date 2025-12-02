@@ -84,10 +84,16 @@ go install github.com/thierry-f-78/openapi-explode/cmd/openapi-explode@latest
 ## Usage
 
 ```bash
-# Transform and output to stdout (JSON)
-openapi-explode -i api.yaml
+# Read from stdin, output to stdout (JSON)
+cat api.yaml | openapi-explode
 
-# Transform and output to file (YAML)
+# Read from file, output to stdout (YAML)
+openapi-explode -i api.yaml -f yaml
+
+# Read from stdin, output to file
+cat api.yaml | openapi-explode -o api-exploded.json
+
+# Read from file, output to file
 openapi-explode -i api.yaml -o api-exploded.yaml -f yaml
 
 # Check mode for CI (exit 1 if inline schemas found)
@@ -98,8 +104,8 @@ openapi-explode -c -i api.yaml
 
 | Short | Long | Description |
 |-------|------|-------------|
-| `-i` | `-input` | Input OpenAPI spec file (YAML or JSON) |
-| `-o` | `-output` | Output file (defaults to stdout) |
+| `-i` | `-input` | Input file (default: stdin, use `-` for stdin) |
+| `-o` | `-output` | Output file (default: stdout, use `-` for stdout) |
 | `-f` | `-format` | Output format: `json` or `yaml` (default: `json`) |
 | `-c` | `-check` | Check for inline schemas (exit 1 if found) |
 
